@@ -129,11 +129,6 @@ struct system_param<ResMut<T>> {
     static void declare(SystemAccess& a) { a.res_writes.push_back(resource_id<T>); }
     static ResMut<T> bind(World& w, WorkItem const&) { return ResMut<T>(w); }
 };
-// Commands& is deliberately not routed through system_param: it needs a
-// private store per recorder, so serial_param<Commands&> and
-// parallel_param<Commands&> (schedule/params/commands.hpp) own its whole
-// protocol.
-//
 // Read-only ad-hoc access: WorldView reads everything but writes nothing,
 // so it runs in parallel with other readers and is serialized only against
 // writers.
@@ -210,14 +205,14 @@ inline double elapsed_us(sched_clock::time_point const t0) {
 // What a wave hands to stateful parameters' prepare hooks: which system is
 // preparing and which schedule tick this is -- Random derives its per-item
 // stream seeds from these (deterministic, lane-count-independent) -- and the
-// wave's list of private command stores. A parameter that records into its own
-// stores (Commands&) appends them here, in drain order; the wave drains them at
-// its flush, after the thread-sharded commands, and discards them if it
-// aborts. Most parameters ignore all three.
+// wave's list of private command stores, which the Wave owns for the tick. A
+// parameter that records into its own stores (Commands&) appends them here, in
+// drain order; the wave drains them at its flush, after the thread-sharded
+// commands, and discards them if it aborts. Most parameters ignore all three.
 struct WaveContext {
-    SystemId system                    = {};
-    std::uint64_t tick                 = 0;
-    std::vector<CommandStore*>* stores = nullptr;
+    SystemId system    = {};
+    std::uint64_t tick = 0;
+    std::vector<CommandStore*>& stores;
 };
 
 // A memoized query match list, keyed by (world instance, archetype

@@ -80,7 +80,7 @@ namespace detail {
                 // Empty already (drained, or discarded with an aborted wave);
                 // discarding is a cheap guarantee nothing earlier leaks in.
                 slots_[i]->store.discard(w);
-                ctx.stores->push_back(&slots_[i]->store);
+                ctx.stores.push_back(&slots_[i]->store);
             }
         }
 
