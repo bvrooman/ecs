@@ -53,7 +53,7 @@ public:
                 rows.resize(it.ordinal + 1);
             rows[it.ordinal] = it.end - it.begin;
         }
-        (*fn_)(world, rows, detail::WaveContext {system, tick_, &stores});
+        (*fn_)(world, rows, detail::WaveContext {system, tick_, stores});
         return true;
     }
 

@@ -78,7 +78,7 @@ namespace detail {
             // Empty already (drained, or discarded with the aborted wave);
             // discarding is a cheap guarantee nothing earlier leaks in.
             s.slot->store.discard(w);
-            ctx.stores->push_back(&s.slot->store);
+            ctx.stores.push_back(&s.slot->store);
         }
 
         static void finish(state&, World&) {}
@@ -113,7 +113,7 @@ namespace detail {
                 s.slots.push_back(std::make_unique<command_slot>(w));
             for (std::size_t i = 0; i < rows.size(); ++i) {
                 s.slots[i]->store.discard(w); // as in serial_param: empty
-                ctx.stores->push_back(&s.slots[i]->store);
+                ctx.stores.push_back(&s.slots[i]->store);
             }
         }
 
